@@ -120,10 +120,10 @@ export function Drawer({
             display: 'flex',
             flexDirection: 'column',
             backgroundColor: 'var(--gray-1)',
-            borderLeft: '1px solid var(--gray-a3)',
+            borderLeft: narrow ? 'none' : '1px solid var(--gray-a3)',
             overflow: 'hidden',
             ...(narrow
-              ? { position: 'fixed', inset: 0, width: '100%', zIndex: 50, borderLeft: 'none' }
+              ? { position: 'fixed', inset: 0, width: '100%', zIndex: 50 }
               : { position: 'relative' }),
           }}
         >
