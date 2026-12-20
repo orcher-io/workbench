@@ -16,6 +16,7 @@ import {
   SidebarHeader,
   StatusBar,
   StatusBarItem,
+  useNarrowScreen,
   type ActivityBarItem,
 } from '@orcher/workbench-ui';
 import {
@@ -77,6 +78,11 @@ export interface ShellProps {
   iconResolver?: (iconId: string) => ReactElement;
   /** Settings menu content — rendered in a popover from the gear icon */
   settingsMenu?: ReactNode;
+  /**
+   * Show each activity bar item's label beside its icon. A phone-narrow
+   * window always shows icons only, to leave the content its room.
+   */
+  activityBarLabels?: boolean;
 }
 
 const defaultIconResolver = (iconId: string): ReactElement => {
@@ -121,7 +127,9 @@ export function Shell({
   newTabSearchPlaceholder,
   iconResolver = defaultIconResolver,
   settingsMenu,
+  activityBarLabels = false,
 }: ShellProps) {
+  const narrow = useNarrowScreen();
   const {
     activeContainerId,
     sidebarVisible,
@@ -275,6 +283,7 @@ export function Shell({
         items={items}
         secondaryItems={activityBarSecondaryItems}
         bottomItems={bottomItems}
+        showLabels={activityBarLabels && !narrow}
       />
 
       {/* Main content area */}
@@ -288,8 +297,26 @@ export function Shell({
               toggling from the activity bar animates instead of snapping.
               initial={false} skips the animation on first paint. */}
           <AnimatePresence initial={false}>
+            {leftSidebarVisible && narrow && (
+              // On a phone the sidebar opens over the content; a tap beside it closes it
+              <Box
+                key="sidebar-backdrop"
+                aria-hidden
+                onClick={onSidebarToggle ?? toggleSidebar}
+                style={{ position: 'fixed', top: 0, right: 0, bottom: 0, left: 48, zIndex: 39, backgroundColor: 'var(--black-a6)' }}
+              />
+            )}
             {leftSidebarVisible && (
-              <Sidebar position="left" width={260} animateMount>
+              <Sidebar
+                position="left"
+                width={narrow ? Math.min(280, window.innerWidth - 48) : 260}
+                animateMount
+                style={
+                  narrow
+                    ? { position: 'fixed', top: 0, bottom: 0, left: 48, zIndex: 40, backgroundColor: 'var(--gray-1)' }
+                    : undefined
+                }
+              >
               <SidebarHeader
                 title={usePluginContainers ? activeContainerTitle : (sidebarTitle ?? activeContainerTitle)}
                 position="left"

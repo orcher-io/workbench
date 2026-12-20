@@ -12,6 +12,7 @@ import { Box, Text, Flex } from '@radix-ui/themes';
 import { Cross1Icon, ExternalLinkIcon } from '@radix-ui/react-icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IconButton } from '../primitives';
+import { useNarrowScreen } from '../layout/use-narrow-screen';
 
 // =============================================================================
 // TYPES
@@ -59,6 +60,9 @@ export function Drawer({
   onOpenInTab,
   headerActions,
 }: DrawerProps) {
+  // On a phone the drawer covers the screen: beside the content it would
+  // leave neither of them room
+  const narrow = useNarrowScreen();
   const [width, setWidth] = useState(initialWidth);
   const [isResizing, setIsResizing] = useState(false);
   const resizeStartRef = useRef({ x: 0, width: 0 });
@@ -104,9 +108,11 @@ export function Drawer({
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ width: 0, opacity: 0 }}
-          animate={{ width, opacity: 1 }}
-          exit={{ width: 0, opacity: 0 }}
+          role={narrow ? 'dialog' : undefined}
+          aria-label={narrow ? title : undefined}
+          initial={narrow ? { x: '100%' } : { width: 0, opacity: 0 }}
+          animate={narrow ? { x: 0 } : { width, opacity: 1 }}
+          exit={narrow ? { x: '100%' } : { width: 0, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 400, damping: 35 }}
           style={{
             height: '100%',
@@ -116,11 +122,13 @@ export function Drawer({
             backgroundColor: 'var(--gray-1)',
             borderLeft: '1px solid var(--gray-a3)',
             overflow: 'hidden',
-            position: 'relative',
+            ...(narrow
+              ? { position: 'fixed', inset: 0, width: '100%', zIndex: 50 }
+              : { position: 'relative' }),
           }}
         >
           {/* Resize handle */}
-          {resizable && (
+          {resizable && !narrow && (
             <div
               onMouseDown={handleResizeStart}
               style={{

@@ -1,6 +1,6 @@
 {
   "name": "@orcher/workbench-plugin-breadcrumb-bar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Breadcrumb bar plugin with navigation and bookmark controls",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",

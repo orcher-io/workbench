@@ -66,13 +66,17 @@ export const StatusBar = forwardRef<HTMLDivElement, StatusBarProps>(
           color: 'var(--gray-11)',
           borderTop: '1px solid var(--gray-a3)',
           fontSize: '12px',
+          // One line whatever the width: what doesn't fit is cut, never wrapped
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          gap: 12,
           ...style,
         }}
       >
-        <Box style={{ display: 'flex', alignItems: 'center', height: '100%', paddingLeft: 12 }}>
+        <Box style={{ display: 'flex', alignItems: 'center', height: '100%', paddingLeft: 12, minWidth: 0, overflow: 'hidden' }}>
           {leftItems}
         </Box>
-        <Box style={{ display: 'flex', alignItems: 'center', height: '100%', paddingRight: 12 }}>
+        <Box style={{ display: 'flex', alignItems: 'center', height: '100%', paddingRight: 12, minWidth: 0, overflow: 'hidden' }}>
           {rightItems}
         </Box>
       </Box>
