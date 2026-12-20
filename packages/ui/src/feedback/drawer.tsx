@@ -123,7 +123,7 @@ export function Drawer({
             borderLeft: '1px solid var(--gray-a3)',
             overflow: 'hidden',
             ...(narrow
-              ? { position: 'fixed', inset: 0, width: '100%', zIndex: 50 }
+              ? { position: 'fixed', inset: 0, width: '100%', zIndex: 50, borderLeft: 'none' }
               : { position: 'relative' }),
           }}
         >
