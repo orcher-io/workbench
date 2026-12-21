@@ -494,6 +494,10 @@ export const BreadcrumbBar = memo(function BreadcrumbBar({
                 display: 'flex',
                 alignItems: 'center',
                 minWidth: 0,
+                // When the trail doesn't fit, the crumbs before the page
+                // shorten first, each to an ellipsis
+                flexShrink: isLast ? 0 : 1,
+                maxWidth: '100%',
               }}
             >
               <Box
@@ -504,6 +508,7 @@ export const BreadcrumbBar = memo(function BreadcrumbBar({
                   display: 'flex',
                   alignItems: 'center',
                   gap: '2px',
+                  minWidth: 0,
                   padding: '4px 8px',
                   borderRadius: 0,
                   cursor: isClickable ? 'pointer' : 'default',

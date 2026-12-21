@@ -14,7 +14,7 @@ export interface ActivityBarItem {
   id: string;
   /** Icon component */
   icon: ReactNode;
-  /** Tooltip label */
+  /** Its name: a tooltip, the button's accessible name, and the text beside the icon when labels show */
   label: string;
   /** Whether this item is active */
   active?: boolean;
@@ -37,6 +37,10 @@ export interface ActivityBarProps {
   position?: 'left' | 'right';
   /** Bottom items (settings, account, etc.) */
   bottomItems?: ActivityBarItem[];
+  /** Show each item's label beside its icon, widening the bar */
+  showLabels?: boolean;
+  /** Accessible name of the bar */
+  'aria-label'?: string;
   /** Additional class name */
   className?: string;
   /** Additional styles */
@@ -61,19 +65,37 @@ const Separator = memo(function Separator() {
 const IconBox = memo(function IconBox({
   item,
   onClick,
+  showLabel = false,
 }: {
   item: ActivityBarItem;
   onClick?: () => void;
+  showLabel?: boolean;
 }) {
+  const activate = onClick ?? item.onClick;
   return (
     <Box
-      onClick={onClick ?? item.onClick}
+      role="button"
+      tabIndex={0}
+      aria-label={item.label}
+      aria-current={item.active ? 'page' : undefined}
+      onClick={activate}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          // A click, not a call: an item with a popover opens it from the
+          // trigger around this box
+          e.currentTarget.click();
+        }
+      }}
       style={{
-        width: 36,
+        width: showLabel ? '100%' : 36,
         height: 36,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: showLabel ? 'flex-start' : 'center',
+        gap: 10,
+        padding: showLabel ? '0 8px' : 0,
+        boxSizing: 'border-box',
         borderRadius: 8,
         cursor: 'pointer',
         backgroundColor: item.active ? 'var(--accent-4)' : 'transparent',
@@ -94,7 +116,15 @@ const IconBox = memo(function IconBox({
         }
       }}
     >
-      {item.icon}
+      <Box style={{ display: 'flex', flexShrink: 0 }}>{item.icon}</Box>
+      {showLabel && (
+        <Box
+          as="span"
+          style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+        >
+          {item.label}
+        </Box>
+      )}
     </Box>
   );
 });
@@ -103,9 +133,11 @@ const IconBox = memo(function IconBox({
 const ActivityBarButton = memo(function ActivityBarButton({
   item,
   position,
+  showLabel = false,
 }: {
   item: ActivityBarItem;
   position: 'left' | 'right';
+  showLabel?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -113,8 +145,8 @@ const ActivityBarButton = memo(function ActivityBarButton({
     return (
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger>
-          <Box>
-            <IconBox item={{ ...item, active: item.active || open }} />
+          <Box style={{ width: showLabel ? '100%' : undefined }}>
+            <IconBox item={{ ...item, active: item.active || open }} showLabel={showLabel} />
           </Box>
         </Popover.Trigger>
         <Popover.Content
@@ -128,6 +160,9 @@ const ActivityBarButton = memo(function ActivityBarButton({
       </Popover.Root>
     );
   }
+
+  // The label is on the button already: no tooltip to repeat it
+  if (showLabel) return <IconBox item={item} showLabel />;
 
   return (
     <Tooltip
@@ -154,6 +189,8 @@ export const ActivityBar = forwardRef<HTMLDivElement, ActivityBarProps>(
       secondaryItems = [],
       position = 'left',
       bottomItems = [],
+      showLabels = false,
+      'aria-label': ariaLabel = 'Activity bar',
       className,
       style,
     },
@@ -162,15 +199,21 @@ export const ActivityBar = forwardRef<HTMLDivElement, ActivityBarProps>(
     return (
       <Box
         ref={ref}
+        role="navigation"
+        aria-label={ariaLabel}
         className={className}
         style={{
-          width: 48,
-          minWidth: 48,
+          width: showLabels ? 168 : 48,
+          minWidth: showLabels ? 168 : 48,
+          boxSizing: 'border-box',
+          paddingLeft: showLabels ? 6 : 0,
+          paddingRight: showLabels ? 6 : 0,
+          paddingTop: 8,
+          paddingBottom: 8,
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          padding: '8px 0',
           backgroundColor: 'var(--gray-1)',
           borderRight:
             position === 'left' ? '1px solid var(--gray-6)' : undefined,
@@ -204,10 +247,11 @@ export const ActivityBar = forwardRef<HTMLDivElement, ActivityBarProps>(
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
+            width: '100%',
           }}
         >
           {items.map((item) => (
-            <ActivityBarButton key={item.id} item={item} position={position} />
+            <ActivityBarButton key={item.id} item={item} position={position} showLabel={showLabels} />
           ))}
 
           {/* Secondary items with separator */}
@@ -219,6 +263,7 @@ export const ActivityBar = forwardRef<HTMLDivElement, ActivityBarProps>(
                   key={item.id}
                   item={item}
                   position={position}
+                  showLabel={showLabels}
                 />
               ))}
             </>
@@ -234,6 +279,7 @@ export const ActivityBar = forwardRef<HTMLDivElement, ActivityBarProps>(
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
+                width: '100%',
               }}
             >
               {bottomItems.map((item) => (
@@ -241,6 +287,7 @@ export const ActivityBar = forwardRef<HTMLDivElement, ActivityBarProps>(
                   key={item.id}
                   item={item}
                   position={position}
+                  showLabel={showLabels}
                 />
               ))}
             </Box>

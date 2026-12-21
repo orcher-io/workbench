@@ -1,6 +1,6 @@
 {
   "name": "@orcher/workbench-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Core shell and bootstrap for the workbench",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
