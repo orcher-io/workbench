@@ -4,7 +4,7 @@
   "private": true,
   "generators": "./generators/generators.json",
   "dependencies": {
-    "@nx/devkit": "22.4.4",
+    "@nx/devkit": "23.3.3",
     "tslib": "^2.3.0"
   }
 }
